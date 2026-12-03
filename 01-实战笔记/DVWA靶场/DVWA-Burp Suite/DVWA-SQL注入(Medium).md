@@ -4,7 +4,7 @@
 
 - 使用了`mysqli_real_escape_string()`对单引号等特殊字符进行转义（变成`\'`），导致字符型注入失效
 - 但是，SQL 语句变成了`WHERE user_id = $id`，缺失了原本的单引号包裹
-![SQL-Injection-ViewSource(Medium)](images/SQL-Injection-ViewSource(Medium).png)
+![SQL-Injection-ViewSource(Medium)](SQL-Injection-ViewSource(Medium).png)
 
 
 ## 绕过思路
