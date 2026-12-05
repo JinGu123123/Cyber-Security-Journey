@@ -1,11 +1,13 @@
 # SQL注入
-## 什么是SQL注入
+
+## 理论
+### 什么是SQL注入
 
 SQL 注入（SQLi）是一种 Web 安全漏洞，允许攻击者干扰应用程序对其数据库的查询。这能让攻击者查看他们通常无法获取的数据。这可能包括属于其他用户的数据，或应用程序可以访问的其他任何数据。在许多情况下，攻击者可以删除或修改这些数据，导致应用程序内容或行为发生持久性改变
 在某些情况下，攻击者可以将 SQL 注入攻击升级，以破坏底层服务器或其他后端基础设施。它还能使攻击者能够执行拒绝服务（DoS）攻击
 
 
-## 成功的SQL注入会产生什么影响
+### 成功的SQL注入会产生什么影响
 
 成功的 SQL 注入可能导致敏感数据被未经授权访问，例如：
 - 密码
@@ -14,7 +16,7 @@ SQL 注入（SQLi）是一种 Web 安全漏洞，允许攻击者干扰应用程�
 多年来，SQL 注入攻击已被用于许多高调的数据泄露事件。在某些情况下，攻击者可以获得持续的后门进入组织系统，导致长期的入侵，而这些漏洞可能在很长时间内都未被察觉
 
 
-## 如何检测SQL注入漏洞
+### 如何检测SQL注入漏洞
 
 可以手动检测 SQL 注入，方法是对应用程序中的每个输入点进行系统性测试。为此，通常需要提交：
 - 使用单引号字符，寻找错误或其他异常（'）
@@ -43,7 +45,7 @@ SQL 注入（SQLi）是一种 Web 安全漏洞，允许攻击者干扰应用程�
 这些数据将在服务器端解码后再传递给 SQL 解释器
 
 
-## SQL注入示例
+### SQL注入示例
 
 存在许多 SQL 注入的漏洞、攻击和技术，这些都会出现在不同情况下。一些常见的 SQL 注入示例包括：
 - 检索隐藏数据：可以修改 SQL 查询以返回额外结果
@@ -109,7 +111,7 @@ SELECT name,description FROM products WHERE category = 'Gifts'
 
 
 
-## 数据库检查(Examining the database)
+### 数据库检查(Examining the database)
 
 SQL 语言的一些核心功能在主流数据库平台上实现方式相同，因此检测和利用 SQL 注入漏洞的方式在不同类型的数据库上完全相同
 然而，常见数据库之间也存在许多差异。这意味着某些检测和利用 SQL 注入的技术在不同平台上的工作方式不同。例如：
@@ -126,7 +128,7 @@ SQL 语言的一些核心功能在主流数据库平台上实现方式相同，�
 
 
 
-## 如何防御SQL注入(How to prevent SQL injection)
+### 如何防御SQL注入(How to prevent SQL injection)
 
 可以使用**参数化查询(Parameterized queries)** 来代替在查询中进行字符串拼接，从而防御绝大多数的 SQL 注入。这些参数化查询也被称为**预编译语句(Prepared statements)
 
@@ -149,3 +151,48 @@ SQL 语言的一些核心功能在主流数据库平台上实现方式相同，�
 为了使参数化查询能有效防御 SQL 注入，查询中使用的字符串必须始终是硬编码的常量。绝不能包含来自任何来源的任何变量数据
 
 不要试图去逐个判断某条数据是否“可信”来决定是否使用字符串拼接。判断数据的来源很容易出错，或者因为其他代码的更改，原本“安全”的数据也可能被污染。（核心原则：永远不要信任用户的输入，全部使用预编译）
+
+
+
+## 实战
+
+### 常用步骤
+
+| 输入                                         | 拼出来的SQL                                                      | 试探的内容                      |
+| ------------------------------------------ | ------------------------------------------------------------ | -------------------------- |
+| 1                                          | WHERE user_id = '1';                                         | 正常使用的样子                    |
+| 1 '                                        | WHERE user_id = '1'';                                        | 输入的内容是不是被当成字符串处理           |
+| 1 ' #                                      | WHERE user_id = '1'#';                                       | 加“#”号把后面的引号注释掉，成功就说明可以控制语句 |
+| 1 ' ORDER BY 3 #                           | WHERE user_id = '1' ORDER BY 3 #';                           | 推测列数                       |
+| 1' UNION SELECT 1,2 #                      | WHERE user_id = '1' UNION SELECT 1,2 #'                      | 找哪两列会打印（回显位）               |
+| 1' UNION SELECT user,password FROM users # | WHERE user_id = '1' UNION SELECT user,password FROM users #' | 从回显位读出看不见的内容               |
+
+### 盲打时的"数据库指纹"表
+
+| 数据库           | 版本查询写法                       | 元数据表（后续拖库用）                     |
+| ------------- | ---------------------------- | ------------------------------- |
+| MySQL/MariaDB | @@version 或 version()        | information_schema.columns      |
+| PostgreSQL    | version()                    | information_schema / pg_catalog |
+| MSSQL         | @@version                    | information_schema              |
+| Oracle        | SELECT banner FROM v$version | all_tables / all_tab_columns    |
+| SQLite        | sqlite_version()             | sqlite_master                   |
+
+### 哈希识别
+
+| 格式                  | 类型      |
+| ------------------- | ------- |
+| 32 位 hex            | MD5     |
+| 40 位 hex            | SHA-1   |
+| 64 位 hex            | SHA-256 |
+| `$2y$... / $2a$...` | bcrypt  |
+| 20 位随机字母数字          | 大概率明文口令 |
+
+### 锚点表
+
+|     | MySQL/MariaDB                 | MSSQL                   | PostgreSQL                 | Oracle                     | SQLite           |
+| --- | ----------------------------- | ----------------------- | -------------------------- | -------------------------- | ---------------- |
+| 版本  | @@version/version()           | @@version               | version()                  | v$version.banner           | sqlite_version() |
+| 当前库 | database()                    | DB_NAME()               | current_database()         | -                          | -                |
+| 元数据 | information_schema（schema=库名） | information_schema（dbo） | information_schema（public） | all_tables/all_tab_columns | sqlite_master    |
+| 注释  | # 与 --                        | --                      | --                         | --                         | --               |
+| 特征  | SELECT 可省 FROM                | TOP 语法                  | schema≠database            | SELECT 必须带 FROM            | 单文件库             |
