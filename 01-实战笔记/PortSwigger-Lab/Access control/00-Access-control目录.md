@@ -1,0 +1,6 @@
+[[01-实战笔记/PortSwigger-Lab/Access control/01|01]]
+[[01-实战笔记/PortSwigger-Lab/Access control/02|02]]
+[[01-实战笔记/PortSwigger-Lab/Access control/03|03]]
+[[01-实战笔记/PortSwigger-Lab/Access control/04|04]]
+[[01-实战笔记/PortSwigger-Lab/Access control/05|05]]
+[[01-实战笔记/PortSwigger-Lab/Access control/06|06]]
